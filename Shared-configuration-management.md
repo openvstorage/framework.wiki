@@ -30,19 +30,19 @@ As we might want to have the option to use this etcd for other purposes than onl
 
 #### vPool = /ovs/vpool
 * /ovs/vpool/
-* /ovs/vpool/<vpool_id>/nodes/<`volumerouter_id`>/
-* /ovs/vpool/<vpool_id>/nodes/<`volumerouter_id`>/config/volume_router = json
-* /ovs/vpool/<vpool_id>/nodes/<`volumerouter_id`>/config/filesystem = json
-* /ovs/vpool/<vpool_id>/nodes/<`volumerouter_id`>/config/event_publisher = json
-* /ovs/vpool/<vpool_id>/nodes/<`volumerouter_id`>/config/volume_registry = <`arakoon_cluster_id`>
-* /ovs/vpool/<vpool_id>/nodes/<`volumerouter_id`>/config/file_driver = json
-* /ovs/vpool/<vpool_id>/nodes/<`volumerouter_id`>/config/metadata_server = json
-* /ovs/vpool/<vpool_id>/nodes/<`volumerouter_id`>/config/threadpool_component = json
-* /ovs/vpool/<vpool_id>/nodes/<`volumerouter_id`>/config/volume_manager = json
-* /ovs/vpool/<vpool_id>/nodes/<`volumerouter_id`>/config/writebuffer = json
-* /ovs/vpool/<vpool_id>/nodes/<`volumerouter_id`>/config/readcache = json
-* /ovs/vpool/<vpool_id>/nodes/<`volumerouter_id`>/config/backend_connection_manager = json
-* /ovs/vpool/<vpool_id>/nodes/<`volumerouter_id`>/config/distributed_lock_store = <`arakoon_cluster_id`>
+* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/
+* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/volume_router = json
+* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/filesystem = json
+* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/event_publisher = json
+* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/volume_registry = <`arakoon_cluster_id`>
+* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/file_driver = json
+* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/metadata_server = json
+* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/threadpool_component = json
+* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/volume_manager = json
+* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/writebuffer = json
+* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/readcache = json
+* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/backend_connection_manager = json
+* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/distributed_lock_store = <`arakoon_cluster_id`>
 
 #### Arakoon = /ovs/arakoon
 /ovs/arakoon/<`arakoon_cluster_id`>/config = text_ini_format or json?
