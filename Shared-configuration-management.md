@@ -7,9 +7,9 @@ The Open vStorage Framework populates the majority of the configuration tree req
 
 The intention is where possible to also deduplicate to certain extent some configuration management.
 If a service requires a client configuration that can be derived from an already available server entry somewhere else, then we reference it by id.
-E.g.: volumedriver arakoon_cluster client config is retrieved from /ovs/arakoon/<arakoon_cluster_id>
+E.g.: volumedriver arakoon_cluster client config is retrieved from /ovs/arakoon/<`arakoon_cluster_id`>
 
-As we might want to have the option to use this etcd for other purposes than only Open vStorage we would start the root of our tree under /ovs where split the config tree into different components /ovs/<component>
+As we might want to have the option to use this etcd for other purposes than only Open vStorage we would start the root of our tree under /ovs where split the config tree into different components /ovs/<`component`>
 
 #### Framework = /ovs/framework
 * /ovs/framework/cluster_id = <`cluster_id`>
