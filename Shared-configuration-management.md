@@ -50,8 +50,8 @@ As we might want to have the option to use this etcd for other purposes than onl
 #### Alba = /ovs/alba
 * /ovs/alba
 * /ovs/alba/asdnodes
-* /ovs/alba/asdnodes/<asd_node_id>/config/main = {"username": <`user`>, "password": <`secret`>, "version": 1, "node_id": "ZcgHklAriUHBygyCEDDF3L0nzu5WBL2z"}
-* /ovs/alba/asdnodes/<asd_node_id>/config/network = {"ips": [], "port": 8600}
+* /ovs/alba/asdnodes/<`asd_node_id`>/config/main = {"username": <`user`>, "password": <`secret`>, "version": 1, "node_id": "ZcgHklAriUHBygyCEDDF3L0nzu5WBL2z"}
+* /ovs/alba/asdnodes/<`asd_node_id`>/config/network = {"ips": [], "port": 8600}
 * /ovs/alba/asds/
 * /ovs/alba/asds/<`asd_id`>/config = {"home": "/mnt/alba-asd/O1bzuNBcmO3fLzrcaahAVmpVuSs9iGff/data", "asd_id": "O1bzuNBcmO3fLzrcaahAVmpVuSs9iGff", "node_id": "ZcgHklAriUHBygyCEDDF3L0nzu5WBL2z", "log_level": "info", "port": 8601}
 * /ovs/alba/proxy
