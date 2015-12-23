@@ -62,5 +62,5 @@ As we might want to have the option to use this etcd for other purposes than onl
 ## Volume configuration management
 Next to service config management the same idea can be applied for volume config management.
 The GUI/API can update the configuration of a volume in etcd and request a volumerouter to reload the configuration settings for a certain volume from etcd.
-The /ovs/vpool tree can store the volume config under as follows
+The /ovs/vpool tree can store the volume config as follows
 * /ovs/vpool/<`vpool_id`>/volumes/<`volume_id`>/config = {"sco_size": 64, "dedupe_mode": <mode>, "readcache_limit": 2,"write_buffer": 1024 ,"dtl_mode": "async", "dtl_target": <`ip`>, "cache_strategy": "cacheOnWrite"}
