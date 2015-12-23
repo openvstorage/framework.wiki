@@ -28,21 +28,21 @@ As we might want to have the option to use this etcd for other purposes than onl
 * /ovs/framework/hosts/<`host_id`>/storagedriver = {"mds_tlogs": 100, "mds_safety": 1, "mds_maxload": 75, "rsp": "/var/rsp", "vmware_mode": "ganesha"}
 ...
 
-#### vPool = /ovs/vpool
-* /ovs/vpool/
-* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/
-* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/volume_router = json
-* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/filesystem = json
-* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/event_publisher = json
-* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/volume_registry = <`arakoon_cluster_id`>
-* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/file_driver = json
-* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/metadata_server = json
-* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/threadpool_component = json
-* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/volume_manager = json
-* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/writebuffer = json
-* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/readcache = json
-* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/backend_connection_manager = json
-* /ovs/vpool/<`vpool_id`>/nodes/<`volumerouter_id`>/config/distributed_lock_store = <`arakoon_cluster_id`>
+#### vPool = /ovs/vpools
+* /ovs/vpools/
+* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/
+* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/volume_router = json
+* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/filesystem = json
+* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/event_publisher = json
+* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/volume_registry = <`arakoon_cluster_id`>
+* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/file_driver = json
+* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/metadata_server = json
+* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/threadpool_component = json
+* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/volume_manager = json
+* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/writebuffer = json
+* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/readcache = json
+* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/backend_connection_manager = json
+* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/distributed_lock_store = <`arakoon_cluster_id`>
 
 #### Arakoon = /ovs/arakoon
 /ovs/arakoon/<`arakoon_cluster_id`>/config = text_ini_format or json?
@@ -54,9 +54,10 @@ As we might want to have the option to use this etcd for other purposes than onl
 * /ovs/alba/asdnodes/<`asd_node_id`>/config/network = {"ips": [], "port": 8600}
 * /ovs/alba/asds/
 * /ovs/alba/asds/<`asd_id`>/config = {"home": "/mnt/alba-asd/O1bzuNBcmO3fLzrcaahAVmpVuSs9iGff/data", "asd_id": "O1bzuNBcmO3fLzrcaahAVmpVuSs9iGff", "node_id": "ZcgHklAriUHBygyCEDDF3L0nzu5WBL2z", "log_level": "info", "port": 8601}
-* /ovs/alba/proxy
-* /ovs/alba/proxy/<`proxy_id`>/config/main = {"log_level": "info", "manifest_cache_size": 100000, "fragment_cache_dir": <`/path/to_dir`>, "ips": ["127.0.0.1"], "port": 26203, "fragment_cache_size": 35970351104}
-* /ovs/alba/proxy/<`proxy_id`>/config/abm = text_ini_format or json
+* /ovs/alba/backends/<`backend_id`>/proxies
+* /ovs/alba/backends/<`backend_id`>/proxies/<`proxy_id`>/config/main = {"log_level": "info", "manifest_cache_size": 100000, "fragment_cache_dir": <`/path/to_dir`>, "ips": ["127.0.0.1"], "port": 26203, "fragment_cache_size": 35970351104}
+* /ovs/alba/backends/<`backend_id`>/proxies/<`proxy_id`>/config/abm = text_ini_format or json
+* /ovs/alba/backends/<`backend_id`>/maintenance/config = json
 
 
 ## Volume configuration management
