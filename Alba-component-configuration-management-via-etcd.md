@@ -63,4 +63,4 @@ Similar changes as above, but again, maintenance drones have no persistent state
 ### Arakoons
 
 The same principal, but again, there's an immutable part in the configuration. 
-### Question: how to support cluster evolution (grow, shrink) ? 
+#### Question: how to support cluster evolution (grow, shrink) ? 
