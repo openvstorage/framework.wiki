@@ -40,4 +40,5 @@ Idea: manage the lifecycle of a volume
 
 * addressing volumes: paths are not stable identifiers due to renaming
 * consistency: volume configuration information is currently stored in the backend namespace / Arakoon. Keeping that in etcd as well poses the danger of ending up with inconsistencies, e.g. a volume is successfully migrated from node N -> M but updating etcd fails
+* locating volumes: volumes must be reconfigured on their owning node - how can this be efficiently married with watchers?
 * which role will the Python API play, i.e. what is done via the API and what via etcd?
