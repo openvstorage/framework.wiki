@@ -11,6 +11,10 @@ Volumes can be created with a number of interfaces, the most limiting one at the
 
 # Using etcd
 
+## C++ libs
+
+* https://github.com/suryanathan/etcdcpp + JSON parsing using boost::property_tree / or RapidJSON (http://rapidjson.org/ ) ?
+
 ## VolumeDriver
 
 Individual keys or whole sections of the current config could be mapped to keys in etcd (cf. https://github.com/openvstorage/openvstorage/wiki/Shared-configuration-management ).
