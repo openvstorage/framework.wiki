@@ -31,18 +31,7 @@ As we might want to have the option to use this etcd for other purposes than onl
 #### vPool = /ovs/vpools
 * /ovs/vpools/
 * /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/
-* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/volume_router = json
-* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/filesystem = json
-* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/event_publisher = json
-* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/volume_registry = <`arakoon_cluster_id`>
-* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/file_driver = json
-* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/metadata_server = json
-* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/threadpool_component = json
-* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/volume_manager = json
-* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/writebuffer = json
-* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/readcache = json
-* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/backend_connection_manager = json
-* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config/distributed_lock_store = <`arakoon_cluster_id`>
+* /ovs/vpools/<`vpool_id`>/hosts/<`volumerouter_id`>/config = json
 
 #### Arakoon = /ovs/arakoon
 /ovs/arakoon/<`arakoon_cluster_id`>/config = text_ini_format or json?
@@ -65,3 +54,8 @@ Next to service config management the same idea can be applied for volume config
 The GUI/API can update the configuration of a volume in etcd and request a volumerouter to reload the configuration settings for a certain volume from etcd.
 The /ovs/vpool tree can store the volume config as follows
 * /ovs/vpool/<`vpool_id`>/volumes/<`volume_id`>/config = {"sco_size": 64, "dedupe_mode": <mode>, "readcache_limit": 2,"write_buffer": 1024 ,"dtl_mode": "async", "dtl_target": <`ip`>, "cache_strategy": "cacheOnWrite"}
+* /ovs/vpools/<`vpool_id`>/volumes/<`volume_id`>/job_queue/<`id`>/command = updateConfig
+* /ovs/vpools/<`vpool_id`>/volumes/<`volume_id`>/job_queue/<`id`>/result = {'success' : True, 'data': json}
+
+The above can only work if we find a way for not all volumerouters in the cluster to process the same job_id in parallel.
+Some locking mechanism need to exists. And for the command to be executed on the 'owning' volume_router it would be best for any volume_router in the cluster to be able to pick up the command and redirect to the appropriate node.
