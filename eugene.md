@@ -1,7 +1,5 @@
 # Eugene
 
-## Product Release Information
-* Product: Open vStorage
 * Release Name: Eugene
 * Release Type: Major Update
 * Release Date: Jan 12 2016
