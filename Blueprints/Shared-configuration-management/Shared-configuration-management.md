@@ -50,12 +50,8 @@ As we might want to have the option to use this etcd for other purposes than onl
 
 
 ## Volume configuration management
-Next to service config management the same idea can be applied for volume config management.
-The GUI/API can update the configuration of a volume in etcd and request a volumerouter to reload the configuration settings for a certain volume from etcd.
+Next to service config management the etcd can be used as a declarative API for volume config management.
+The creation of a volume or update can be requested by creating or updating a volume configuration in the etcd tree.
 The /ovs/vpool tree can store the volume config as follows
-* /ovs/vpool/<`vpool_id`>/volumes/<`volume_id`>/config = {"sco_size": 64, "dedupe_mode": <mode>, "readcache_limit": 2,"write_buffer": 1024 ,"dtl_mode": "async", "dtl_target": <`ip`>, "cache_strategy": "cacheOnWrite"}
-* /ovs/vpools/<`vpool_id`>/volumes/<`volume_id`>/job_queue/<`id`>/command = updateConfig
-* /ovs/vpools/<`vpool_id`>/volumes/<`volume_id`>/job_queue/<`id`>/result = {'success' : True, 'data': json}
+* /ovs/vpool/<`vpool_id`>/volumes/<`volume_id`>/config = {"volume_router": <`volumerouter_id`>, "name": <`volume_name`>, "filesystem_path": "/path/to/volume", "sco_size": 64, "dedupe_mode": "non_deduped", "readcache_limit": 2048, "write_buffer": 1024 ,"dtl_mode": "async", "dtl_target": <`ip`>, "cache_strategy": "cacheOnWrite"}
 
-The above can only work if we find a way for not all volumerouters in the cluster to process the same job_id in parallel.
-Some locking mechanism need to exists. And for the command to be executed on the 'owning' volume_router it would be best for any volume_router in the cluster to be able to pick up the command and redirect to the appropriate node.
