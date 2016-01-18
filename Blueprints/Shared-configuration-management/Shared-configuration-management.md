@@ -11,6 +11,7 @@ E.g.: volumedriver arakoon_cluster client config is retrieved from /ovs/arakoon/
 
 As we might want to have the option to use this etcd for other purposes than only Open vStorage we would start the root of our tree under /ovs where split the config tree into different components /ovs/<`component`>
 
+### ETCD Tree
 #### Framework = /ovs/framework
 * /ovs/framework/cluster_id = <`cluster_id`>
 * /ovs/framework/stores = {"volatile": "memcache", "persistent": "arakoon"}
@@ -42,16 +43,85 @@ As we might want to have the option to use this etcd for other purposes than onl
 * /ovs/alba/asdnodes/<`asd_node_id`>/config/main = {"username": <`user`>, "password": <`secret`>, "version": 1, "node_id": "ZcgHklAriUHBygyCEDDF3L0nzu5WBL2z"}
 * /ovs/alba/asdnodes/<`asd_node_id`>/config/network = {"ips": [], "port": 8600}
 * /ovs/alba/asds/
-* /ovs/alba/asds/<`asd_id`>/config = {"home": "/mnt/alba-asd/O1bzuNBcmO3fLzrcaahAVmpVuSs9iGff/data", "asd_id": "O1bzuNBcmO3fLzrcaahAVmpVuSs9iGff", "node_id": "ZcgHklAriUHBygyCEDDF3L0nzu5WBL2z", "log_level": "info", "port": 8601}
+* /ovs/alba/asds/<`asd_id`>/config = {"home": "/mnt/alba-asd/O1bzuNBcmO3fLzrcaahAVmpVuSs9iGff/data", "asd_id": "O1bzuNBcmO3fLzrcaahAVmpVuSs9iGff", "node_id": "ZcgHklAriUHBygyCEDDF3L0nzu5WBL2z", "log_level": "info", "ips": [], "port": 8601, "limit": 99}
 * /ovs/alba/backends/<`backend_id`>/proxies
 * /ovs/alba/backends/<`backend_id`>/proxies/<`proxy_id`>/config/main = {"log_level": "info", "manifest_cache_size": 100000, "fragment_cache_dir": <`/path/to_dir`>, "ips": ["127.0.0.1"], "port": 26203, "fragment_cache_size": 35970351104}
 * /ovs/alba/backends/<`backend_id`>/proxies/<`proxy_id`>/config/abm = text_ini_format or json
 * /ovs/alba/backends/<`backend_id`>/maintenance/config = json
 
 
-## Volume configuration management
-Next to service config management the etcd can be used as a declarative API for volume config management.
+
+### Alba asd:
+
+    $> alba asd-start --config etcd://<etcd coords>/<path_to_asd>
+
+The value would be the the literal json needed (maybe later more fine grained)
+The _asd_ will listen for changes, and will act accordingly is mutable configuration values (`log_level`, `ips`, `port`) changed. It should die if immutable configuration values were changed.
+
+##### Question:
+How does an _asd_ know that an immutable configuration value changed ? It can know this if it's running and a new config was fetched by comparing the current config with the new one. But what about a restart ?  
+
+### Kinetic: 
+Not possible.
+
+### Alba proxy:
+
+    $> alba proxy-start --config etcd://<etc/coords>/<path_to_proxy>
+
+the value behind that key is again the literal json needed. The `albamgr_cfg_file` changes to a *URI*
+Here, we don't have any important persistent state (the fragment cache would be lost if that config is changed, 
+but that's not a real problem )
+
+### Alba maintenance
+
+Similar changes as above, but again, maintenance drones have no persistent state.  The team configuration is maintained inside the alba manager. 
+
+### Arakoon
+
+The same principal, but again, there's an immutable part in the configuration. Cluster evolution is in a first implementation still orchestrated by the framework.
+
+### Volumedriver
+
+VolumeDriver is configured from a JSON file. A Python API call to pass a new JSON config to a running VolumeDriver exists. Keys can be divided into 3 categories:
+* dynamically reconfigurable: these settings are reconfigurable at runtime, e.g. the default DTL configuration, ...
+* reconfigurable across restarts: ClusterCache mountpoints, SCO Cache params, ...
+* not reconfigurable: cluster ID, node ID, ...
+
+The Python APIs update_configuration call returns a list of successfully applied updates.
+
+Volumes can be created with a number of interfaces, the most limiting one at the moment being the filesystem interface: the only available input there is the path. Since the path is not stable (the parent directory could be renamed, ...), volumes are identified by UUIDs (also used for the backend namespace/bucket). To create a volume, default values (specified in the JSON config of the VolumeDriver) are used which can later on be overridden using Python API calls. Python API calls are automatically routed to the node owning the volume being targeted.
+
+#### Etcd C++ libs
+
+* https://github.com/suryanathan/etcdcpp + JSON parsing using boost::property_tree / or RapidJSON (http://rapidjson.org/ ) ?
+
+#### Starting Up
+
+On startup VolumeDriver is passed the relevant information to contact an etcd cluster and retrieves the relevant configuration from there.
+
+#### Updating The Configuration At Runtime
+
+Configuration updates might need orchestration (adding a new Arakoon node for example requires adding its NodeId, IP address and TCP port (from the VolumeDriver POV), let alone starting it up in the first place before notifying consumers). Watching individual keys will lead to VolumeDriver having to deal with partial updates. Instead it's preferable to introduce a special key to watch for config updates.
+Since not all keys can be reconfigured dynamically or invalid values could be rejected, it might be preferable to offer a channel (a key in etcd) for feedback that e.g. returns the list of successfully applied updates. This however will not be taken care of in the initial implementation.
+
+##### Challenges / Open Questions
+
+* updates to keys that are reconfigurable across restarts will be out of sync with the real state until VolumeDriver was restarted. VolumeDriver offers a Python API call to retrieve the running configuration.
+
+
+### Volume Lifecycle Management
+
+Next to service config management etcd can be used as a declarative API for volume configuration/lifecycle management.
 The creation of a volume or update can be requested by creating or updating a volume configuration in the etcd tree.
 The /ovs/vpool tree can store the volume config as follows
-* /ovs/vpool/<`vpool_id`>/volumes/<`volume_id`>/config = {"volume_router": <`volumerouter_id`>, "name": <`volume_name`>, "filesystem_path": "/path/to/volume", "sco_size": 64, "dedupe_mode": "non_deduped", "readcache_limit": 2048, "write_buffer": 1024 ,"dtl_mode": "async", "dtl_target": <`ip`>, "cache_strategy": "cacheOnWrite"}
+* /ovs/vpool/<`vpool_id`>/volumes/<`volume_id`>/config = {"volume_router": <`volumerouter_id`>, "name": <`name`>, "filesystem_path": "/path/to/volume", "sco_size": 64, "dedupe_mode": "non_deduped", "readcache_limit": 2048, "write_buffer": 1024 ,"dtl_mode": "async", "dtl_target": <`ip`>, "cache_strategy": "cacheOnWrite", "parent_volume_id" : <`volume_id`>, "snapshot_id": <`snapshot_id`>}
+
+Per volumedriver instance a thread will perform a watch on /ovs/vpool/<`vpool_id`>/volumes/ and upon modification will figure the action to be performed create/clone/update/delete
+
+##### Challenges / Open Questions
+
+* consistency: volume configuration information is currently stored in the backend namespace / Arakoon. Keeping that in etcd as well poses the danger of ending up with inconsistencies, e.g. a volume is successfully migrated from node N -> M but updating etcd fails
+* locating volumes: volumes must be reconfigured on their owning node - how can this be efficiently married with watchers?
+* which role will the Python API play, i.e. what is done via the API(check status) and what via etcd?
+* What about volumes being removed from etcd which are in use by the filesystem -> Ignore and let the FUSE run into error?
 
