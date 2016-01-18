@@ -116,7 +116,7 @@ The creation of a volume or update can be requested by creating or updating a vo
 The /ovs/vpool tree can store the volume config as follows
 * /ovs/vpool/<`vpool_id`>/volumes/<`volume_id`>/config = {"volume_router": <`volumerouter_id`>, "name": <`name`>, "filesystem_path": "/path/to/volume", "sco_size": 64, "dedupe_mode": "non_deduped", "readcache_limit": 2048, "write_buffer": 1024 ,"dtl_mode": "async", "dtl_target": <`ip`>, "cache_strategy": "cacheOnWrite", "parent_volume_id" : <`volume_id`>, "snapshot_id": <`snapshot_id`>}
 
-Per volumedriver instance a thread will perform a watch on /ovs/vpool/<`vpool_id`>/volumes/ and upon modification will figure the action to be performed create/clone/update/delete
+Per volumedriver instance a thread will perform a watch on /ovs/vpool/<`vpool_id`>/volumes/ and upon modification will figure out the action to be performed **create/clone/update/delete**
 
 ##### Challenges / Open Questions
 
