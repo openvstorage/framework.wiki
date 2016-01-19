@@ -191,7 +191,7 @@ $vrouter_id = unique identification string for each storagedriver instance
                     "read_cache_default_behaviour": "CacheOnWrite|CacheOnRead|NoCache" }
 /scocache = { "trigger_gap": "1GB",
               "backoff_gap": "2GB",
-              "scocache_mount_points": [ { "path": "/mnt/ssd2/fattwinvpool_write_sco_1", 
+              "scocache_mount_points": [ { "path": "/mnt/ssd2/${vpool_name}_write_sco_1", 
                                            "size": "239910912KiB" } ] }
 /distributed_lock_store = { "dls_arakoon_cluster_id": "voldrv", 
                             "dls_type": "Arakoon",
