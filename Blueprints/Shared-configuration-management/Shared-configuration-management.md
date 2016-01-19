@@ -67,9 +67,45 @@ The ```/ovs/framework/webapps/oauth2``` mode can be either ```local``` or ```rem
 * token_uri: URI where OVS can request the token
 
 #### vPool = /ovs/vpools
+All keys stated below are relative to ```/ovs/vpools/$vpool_guid/hosts/$vrouter_id/config```
 
 ```json
-/ovs/vpools/$vpool_guid/hosts/$vrouter_id/config = "$full_json_configuration"
+
+/content_addressed_cache = { "read_cache_serialization_path": "/var/rsp/$vpool_name", 
+                             "clustercache_mount_points": [
+                               { "path": "/mnt/ssd1/${vpool_name}_read_1/read.dat", 
+                                 "size": "267173888KiB" } ] }
+/backend_connection_manager = { "alba_connection_preset": "$preset_name", 
+                                "backend_type": "ALBA", 
+                                "alba_connection_timeout": 15, 
+                                "alba_connection_host": "127.0.0.1", 
+                                "alba_connection_port": 26203 }
+/filesystem = { "fs_raw_disk_suffix": ".raw", 
+                "fs_metadata_backend_type": "MDS", 
+                "fs_metadata_backend_arakoon_cluster_nodes": [], 
+                "fs_dtl_mode": "Asynchronous", 
+                "fs_metadata_backend_mds_nodes": [ { "host": "172.19.5.30", 
+                                                     "port": 26300 }, 
+                                                   { "host": "172.19.5.31", 
+                                                     "port": 26300 } ], 
+                "fs_virtual_disk_format": "raw", 
+                "fs_dtl_config_mode": "Automatic", 
+                "fs_file_event_rules": [ { "fs_file_event_rule_calls": [ "Mknod", 
+                                                                         "Unlink", 
+                                                                         "Rename", 
+                                                                         "Write" ], 
+                                           "fs_file_event_rule_path_regex": "(?!vmcasts)(.*.xml)" } ] }
+/volume_registry = { "vregistry_arakoon_cluster_id": "voldrv", 
+                     "vregistry_arakoon_cluster_nodes": [ { "host": "172.19.5.32", 
+                                                            "node_id": "YHccGLMcicqZlTi1", 
+                                                            "port": 26406 }, 
+                                                          { "host": "172.19.5.30",
+                                                            "node_id": "qrbINBX73FmMd2Zt", 
+                                                            "port": 26406 }, 
+                                                          { "host": "172.19.5.31", 
+                                                            "node_id": "t2QKHMFPpU1g46no", 
+                                                            "port": 26406 } ] }
+
 ```
 
 $vrouter_id = unique identification string for each storagedriver instance
