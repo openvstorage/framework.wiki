@@ -11,7 +11,6 @@ E.g.: volumedriver arakoon_cluster client config is retrieved from /ovs/arakoon/
 
 As we might want to have the option to use this etcd for other purposes than only Open vStorage we would start the root of our tree under /ovs where split the config tree into different components /ovs/<`component`>
 
-### ETCD Tree
 #### Framework = /ovs/framework
 
 All keys stated below are relative to ```/ovs/framework```. E.g. ```/cluster_id``` will be ```/ovs/framework/cluster_id```.
@@ -66,50 +65,7 @@ The ```/ovs/framework/webapps/oauth2``` mode can be either ```local``` or ```rem
 * scope: Requested scope for OVS users
 * token_uri: URI where OVS can request the token
 
-#### vPool = /ovs/vpools
-All keys stated below are relative to ```/ovs/vpools/$vpool_guid/hosts/$vrouter_id/config```
 
-```json
-
-/content_addressed_cache = { "read_cache_serialization_path": "/var/rsp/$vpool_name", 
-                             "clustercache_mount_points": [
-                               { "path": "/mnt/ssd1/${vpool_name}_read_1/read.dat", 
-                                 "size": "267173888KiB" } ] }
-/backend_connection_manager = { "alba_connection_preset": "$preset_name", 
-                                "backend_type": "ALBA", 
-                                "alba_connection_timeout": 15, 
-                                "alba_connection_host": "127.0.0.1", 
-                                "alba_connection_port": 26203 }
-/filesystem = { "fs_raw_disk_suffix": ".raw", 
-                "fs_metadata_backend_type": "MDS", 
-                "fs_metadata_backend_arakoon_cluster_nodes": [], 
-                "fs_dtl_mode": "Asynchronous", 
-                "fs_metadata_backend_mds_nodes": [ { "host": "172.19.5.30", 
-                                                     "port": 26300 }, 
-                                                   { "host": "172.19.5.31", 
-                                                     "port": 26300 } ], 
-                "fs_virtual_disk_format": "raw", 
-                "fs_dtl_config_mode": "Automatic", 
-                "fs_file_event_rules": [ { "fs_file_event_rule_calls": [ "Mknod", 
-                                                                         "Unlink", 
-                                                                         "Rename", 
-                                                                         "Write" ], 
-                                           "fs_file_event_rule_path_regex": "(?!vmcasts)(.*.xml)" } ] }
-/volume_registry = { "vregistry_arakoon_cluster_id": "voldrv", 
-                     "vregistry_arakoon_cluster_nodes": [ { "host": "172.19.5.32", 
-                                                            "node_id": "YHccGLMcicqZlTi1", 
-                                                            "port": 26406 }, 
-                                                          { "host": "172.19.5.30",
-                                                            "node_id": "qrbINBX73FmMd2Zt", 
-                                                            "port": 26406 }, 
-                                                          { "host": "172.19.5.31", 
-                                                            "node_id": "t2QKHMFPpU1g46no", 
-                                                            "port": 26406 } ] }
-
-```
-
-$vrouter_id = unique identification string for each storagedriver instance
-The ```config``` key contains the full unmodified json configuration for the storagedriver
 
 #### Arakoon = /ovs/arakoon
 
@@ -171,12 +127,119 @@ The Python APIs update_configuration call returns a list of successfully applied
 
 Volumes can be created with a number of interfaces, the most limiting one at the moment being the filesystem interface: the only available input there is the path. Since the path is not stable (the parent directory could be renamed, ...), volumes are identified by UUIDs (also used for the backend namespace/bucket). To create a volume, default values (specified in the JSON config of the VolumeDriver) are used which can later on be overridden using Python API calls. Python API calls are automatically routed to the node owning the volume being targeted.
 
-- @ask all info is missing here, please define the json's required and location in etcd & how to signal to the vol driver
+##### volumedriver configuration
+All keys for stated below are relative to ```/ovs/vpools/$vpool_guid/hosts/$vrouter_id/config```
 
+$vrouter_id = unique identification string for each storagedriver instance
+
+```json
+/content_addressed_cache = { "read_cache_serialization_path": "/var/rsp/$vpool_name", 
+                             "clustercache_mount_points": [ { "path": "/mnt/ssd1/${vpool_name}_read_1/read.dat", 
+                                                              "size": "267173888KiB" } ] }
+/backend_connection_manager = { "alba_connection_preset": "$preset_name", 
+                                "backend_type": "ALBA", 
+                                "alba_connection_timeout": 15, 
+                                "alba_connection_host": "$ip", 
+                                "alba_connection_port": $port }
+/filesystem = { "fs_raw_disk_suffix": ".raw", 
+                "fs_metadata_backend_type": "MDS", 
+                "fs_metadata_backend_arakoon_cluster_nodes": [], 
+                "fs_dtl_mode": "Asynchronous|Synchronous", 
+                "fs_metadata_backend_mds_nodes": [ { "host": "$ip", 
+                                                     "port": $port }, 
+                                                   { "host": "$ip", 
+                                                     "port": $port } ], 
+                "fs_virtual_disk_format": "raw", 
+                "fs_dtl_config_mode": "Automatic|Manual", 
+                "fs_file_event_rules": [ { "fs_file_event_rule_calls": [ "Mknod", 
+                                                                         "Unlink", 
+                                                                         "Rename", 
+                                                                         "Write" ], 
+                                           "fs_file_event_rule_path_regex": "(?!vmcasts)(.*.xml)" } ] }
+/volume_registry = { "vregistry_arakoon_cluster_id": "voldrv", 
+                     "vregistry_arakoon_cluster_nodes": [ { "host": "$ip", 
+                                                            "node_id": "$node_id", 
+                                                            "port": $port }, 
+                                                          { "host": "$ip",
+                                                            "node_id": "$node_id", 
+                                                            "port": $port }, 
+                                                          { "host": "$ip", 
+                                                            "node_id": "$node_id", 
+                                                            "port": $port } ] }
+/volume_router_cluster = { "vrouter_cluster_id": "$vrouter_cluster_guid" }
+/failovercache = { "failovercache_path": "/mnt/ssd2/${vpool_name}_write_dtl_1", 
+                   "failovercache_transport": "TCP" }
+/volume_router = { "vrouter_migrate_timeout_ms": 5000, 
+                   "vrouter_sco_multiplier": 16384, 
+                   "vrouter_redirect_timeout_ms": "5000", 
+                   "vrouter_id": "${vpool_name}qrbINBX73FmMd2Zt", 
+                   "vrouter_file_read_threshold": 1024, 
+                   "vrouter_file_write_threshold": 1024, 
+                   "vrouter_volume_write_threshold": 1024, 
+                   "vrouter_max_workers": 16, 
+                   "vrouter_min_workers": 4, 
+                   "vrouter_routing_retries": 10, 
+                   "vrouter_volume_read_threshold": 1024, 
+                   "vrouter_backend_sync_timeout_ms": 5000 }
+/volume_manager = { "clean_interval": 1, 
+                    "tlog_path": "/mnt/ssd2/${vpool_name}_db_tlog_1", 
+                    "non_disposable_scos_factor": 20.0, 
+                    "metadata_path": "/mnt/ssd2/${vpool_name}_db_md_1", 
+                    "foc_throttle_usecs": 4000, 
+                    "read_cache_default_mode": "ContentBased|LocationBased", 
+                    "number_of_scos_in_tlog": 1, 
+                    "read_cache_default_behaviour": "CacheOnWrite|CacheOnRead|NoCache" }
+/scocache = { "trigger_gap": "1GB",
+              "backoff_gap": "2GB",
+              "scocache_mount_points": [ { "path": "/mnt/ssd2/fattwinvpool_write_sco_1", 
+                                           "size": "239910912KiB" } ] }
+/distributed_lock_store = { "dls_arakoon_cluster_id": "voldrv", 
+                            "dls_type": "Arakoon",
+                            "dls_arakoon_cluster_nodes": [ { "host": "$ip", 
+                                                             "node_id": "$node_id", 
+                                                             "port": $port }, 
+                                                           { "host": "$ip", 
+                                                             "node_id": "$node_id", 
+                                                             "port": $port }, 
+                                                           { "host": "$ip", 
+                                                             "node_id": "$node_id", 
+                                                             "port": $port }, ], }
+/file_driver = { "fd_extent_cache_capacity": "1024", 
+                 "fd_namespace": "fd-${vpool_name}-69513c90-c4f1-431b-a60e-7699745e7c08", 
+                 "fd_cache_path": "/mnt/ssd2/${vpool_name}_write_fd_1" }
+/event_publisher = { "events_amqp_routing_key": "volumerouter", 
+                     "events_amqp_uris": [ { "amqp_uri": "amqp://$user:$password@$ip" }, 
+                                           { "amqp_uri": "amqp://$user:$password@$ip" }, 
+                                           { "amqp_uri": "amqp://$user:$password@$ip" } ] }
+/metadata_server = { "mds_nodes": [ { "host": "$ip", 
+                                      "scratch_directory": "/mnt/ssd2/${vpool_name}_db_mds_1", 
+                                      "port": $port, 
+                                      "db_directory": "/mnt/ssd2/${vpool_name}_db_mds_1" } ] }
+/threadpool_component = { "num_threads": 16 }
+```
+- @ask how to signal to the vol driver
+
+##### volume configuration
+The configuration for every volume is stored as follows:
+
+```json
+/ovs/vpool/$vpool_id/volumes/$volume_id/config = { "volume_router": $vrouter_id,
+                                                   "name": $volume_name,
+                                                   "filesystem_path": "/path/to/volume",
+                                                   "sco_size": 64,
+                                                   "read_cache_mode": "ContentBased|LocationBased",
+                                                   "readcache_limit": 2048,
+                                                   "write_buffer": 1024,
+                                                   "dtl_mode": "Asynchronous|Synchronous",
+                                                   "dtl_target": $ip,
+                                                   "cache_strategy": "CacheOnWrite|CacheOnRead|NoCache",
+                                                   "parent_volume_id" : $volume_id,
+                                                   "snapshot_id": $snapshot_id }
+```
 
 ## how to (re)start / update components
 
-### voldriver
+### volumedriver
 
 - On startup VolumeDriver is passed the relevant information to contact an etcd cluster and retrieves the relevant configuration from there.
 - @ask need example
@@ -231,14 +294,9 @@ Similar changes as above, but again, maintenance drones have no persistent state
 
 ### Volume Lifecycle Management
 
-@todo move the config section above and make nice
+Next to service configuration management etcd can be used as a declarative API for volume configuration/lifecycle management. The creation of a volume or update can be requested by creating or updating a volume configuration in the etcd tree.
 
-Next to service config management etcd can be used as a declarative API for volume configuration/lifecycle management.
-The creation of a volume or update can be requested by creating or updating a volume configuration in the etcd tree.
-The /ovs/vpool tree can store the volume config as follows
-* /ovs/vpool/$vpool_id/volumes/<`volume_id`>/config = {"volume_router": $volumerouter_id, "name": <`name`>, "filesystem_path": "/path/to/volume", "sco_size": 64, "dedupe_mode": "non_deduped", "readcache_limit": 2048, "write_buffer": 1024 ,"dtl_mode": "async", "dtl_target": $ip, "cache_strategy": "cacheOnWrite", "parent_volume_id" : <`volume_id`>, "snapshot_id": <`snapshot_id`>}
-
-Per volumedriver instance a thread will perform a watch on /ovs/vpool/$vpool_id/volumes/ and upon modification will figure out the action to be performed **create/clone/update/delete**
+Per volumedriver instance a thread performs a watch on /ovs/vpool/$vpool_id/volumes/ and upon modification will figure out the action to be performed **create/clone/update/delete**
 
 ##### Challenges / Open Questions
 
