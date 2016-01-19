@@ -14,115 +14,106 @@ As we might want to have the option to use this etcd for other purposes than onl
 ### ETCD Tree
 #### Framework = /ovs/framework
 
+All keys stated below are relative to ```/ovs/framework```. E.g. ```/cluster_id``` will be ```/ovs/framework/cluster_id```.
+
 ```json
-/ovs/framework/cluster_id = $cluster_id
-/ovs/framework/stores = {"volatile": "memcache", "persistent": "arakoon"}
-/ovs/framework/messagequeue = {
-        "queues" : ["volumerouter",], 
-        "endpoints": ["$ip:$port",], 
-        "protocol": "amqp", "user": $user, 
-        "password": <`encrypted_password`> }
-/ovs/framework/webapps = {
-        "secret" : <secret>, 
-        "appname" : "api", 
-        "uiname": "api", "dbname": 
-        "api/sqlite3", 
-        "html_endpoint": "/", 
-        "dir": "webapps", 
-        "oauth2_mode": "local"}
-/ovs/framework/plugins/installed = {'generic': [], 'backends': ["alba",]}
-/ovs/framework/plugins/alba/config = {}
-/ovs/framework/audittrails = {'keep': 30}
-/ovs/framework/paths = {
-        "basedir": "/opt/OpenvStorage", 
-        "db": "/opt/OpenvStorage/db", 
-        "celery": "/usr/bin/celery"}
-/ovs/framework/memcache = {"endpoints": [$ip:$port,]}
-/ovs/framework/hosts
-/ovs/framework/hosts/$host_id/setupcompleted = True/False
-/ovs/framework/hosts/$host_id/ssh_key
-/ovs/framework/hosts/$host_id/ports = {
-        "mds": [26300, 26399], 
-        "storagedriver": [26200,26299], 
-        "arakoon": [26400,]}
-/ovs/framework/hosts/$host_id/storagedriver = {
-        "mds_tlogs": 100, 
-        "mds_safety": 1, 
-        "mds_maxload": 75, 
-        "rsp": "/var/rsp", 
-        "vmware_mode": "ganesha"}
-...
+/cluster_id = "$cluster_id"
+/external_etcd = "$external_etcd"
+/registered = True|False
+/memcache = {"endpoints": [$endpoint_1, $endpoint2]},
+/messagequeue = {"endpoints": [$endpoint_3, $endpoint_4],
+                 "protocol": "amqp",
+                 "user": "ovs",
+                 "port": 5672,
+                 "password": "$unencrypted_password",
+                 "queues": {"storagedriver": "volumerouter"}},
+/plugins/installed = {"backends": [$plugin_a],
+                      "generic": [$plugin_a, $plugin_b]},
+/versions = {"ovs": 4,
+             $plugin_a: $plugin_a_version},
+/stores = {"persistent": "pyrakoon",
+           "volatile": "memcache"},
+/paths = {"cfgdir": "/opt/OpenvStorage/config",
+          "basedir": "/opt/OpenvStorage",
+          "ovsdb": "/opt/OpenvStorage/db"},
+/support = {"enablesupport": True|False,
+            "enabled": True|False,
+            "interval": 60},
+/storagedriver = {"mds_safety": 2,
+                  "mds_tlogs": 100,
+                  "mds_maxload": 75},
+/webapps = {"html_endpoint": "/",
+            "oauth2": {"mode": "local|remote",
+                       "authorize_uri": "$autorize_url_for_remote",
+                       "client_id": "$client_id_for_remote",
+                       "client_secret": "$client_secret_for_remote",
+                       "scope": "$scope_for_remote",
+                       "token_uri": "$token_uri_for_remote"}}
+/hosts/$host_id/storagedriver = {"rsp": "/var/rsp",
+                                 "vmware_mode": "ganesha"},
+/hosts/$host_id/ports = {"storagedriver": [[26200, 26299]],
+                         "mds": [[26300, 26399]],
+                         "arakoon": [26400]},
+/hosts/$host_id/setupcompleted = True|False,
+/hosts/$host_id/type = "MASTER|EXTRA|UNCONFIGURED"
 ```
 
-- messagequeue
-    - password: is encrypted using ??? @ask
-- webapps
-    - secret: @ask what is and what used for & format
-    - oauth2_mode       
-        -   @ask describe and show how to connect to external provider
-- hosts
-    - please explain, alre all properties in here ? @ask   
+The ```/ovs/framework/webapps/oauth2``` mode can be either ```local``` or ```remote```. When using ```remote```, certain extra keys on how to reach the remote authentication platform should be given.
+
+* authorize_uri: If a user is not logged in, he will be redirected to this page for authenitcation
+* client_id: OVS client identification towards remote oauth2 platform
+* client_secret: OVS client password for authenitcation to remote oauth2 platform
+* scope: Requested scope for OVS users
+* token_uri: URI where OVS can request the token
 
 #### vPool = /ovs/vpools
 
 ```json
-/ovs/vpools/
-/ovs/vpools/$vpool_id/hosts/$volumerouter_id/
-/ovs/vpools/$vpool_id/hosts/$volumerouter_id/config = json
+/ovs/vpools/$vpool_guid/hosts/$vrouter_id/config = "$full_json_configuration"
 ```
-- @ask describe how link to volumerouter_id works and where is it
-- @ask why param /config, or is this the json  config
-- @ask I expect this is incomplete & json is other config section
+
+$vrouter_id = unique identification string for each storagedriver instance
+The ```config``` key contains the full unmodified json configuration for the storagedriver
 
 #### Arakoon = /ovs/arakoon
+
 ```
-/ovs/arakoon/$arakoon_cluster_id/config = text_ini_format or json?
+/ovs/arakoon/$cluster_name/config = "$raw_arakoon_ini_configuration_format"
 ```
-- @ask I am sure there is more info here, please describe
 
 #### Alba = /ovs/alba
 
+All keys stated below are relative to ```/ovs/alba```. E.g. ```/foo/bar``` will be ```/ovs/alba/foo/bar```.
+
 ```json
-/ovs/alba
-/ovs/alba/asdnodes
-/ovs/alba/asdnodes/<`asd_node_id`>/config/main = 
-        {"username": $user, 
-        "password": $secret, 
-        "version": 1, 
-        "node_id": "ZcgHklAriUHBygyCEDDF3L0nzu5WBL2z"}
-/ovs/alba/asdnodes/<`asd_node_id`>/config/network = {"ips": [], "port": 8600}
-/ovs/alba/asds/
-/ovs/alba/asds/$asd_id/config = {
-        "home": "/mnt/alba-asd/O1bzuNBcmO3fLzrcaahAVmpVuSs9iGff/data", 
-        "asd_id": "O1bzuNBcmO3fLzrcaahAVmpVuSs9iGff", 
-        "node_id": "ZcgHklAriUHBygyCEDDF3L0nzu5WBL2z", 
-        "log_level": "info", 
-        "ips": [], 
-        "port": 8601, 
-        "limit": 99}
-/ovs/alba/backends/$backend_id/proxies
-/ovs/alba/backends/$backend_id/proxies/$proxy_id/config/main = {
-        "log_level": "info", 
-        "manifest_cache_size": 100000, 
-        "fragment_cache_dir": <`/path/to_dir`>, 
-        "ips": ["127.0.0.1"], 
-        "port": 26203, 
-        "fragment_cache_size": 35970351104}
-/ovs/alba/backends/$backend_id/proxies/$proxy_id/config/abm = text_ini_format or json
-/ovs/alba/backends/$backend_id/maintenance/config = json
+/backends/$backend_guid/proxies/$proxy_guid/config/abm = "$raw_alba_manager_init_config_format"
+/backends/$backend_guid/proxies/$proxy_guid/config/main = {"log_level": "$log_level",
+                                                           "port": $proxy_port,
+                                                           "ips": ["127.0.0.1"],
+                                                           "manifest_cache_size": 100000,
+                                                           "fragment_cache_dir": "$fc_dir",
+                                                           "fragment_cache_size": "$fc_size",
+                                                           "albamgr_cfg_url": "etcd://127.0.0.1:2379/$proxy_abm_key"}
+/backends/$backend_guid/maintenance/config = {"log_level": "info",
+                                              "albamgr_cfg_url": "etcd://127.0.0.1:2379/ovs/arakoon/$abm_name/config"}
+/asdnodes/$node_id/config/network = {"ips": [$asd_ip_1, $asd_ip_2],
+                                     "port": $asd_start_port}
+/asdnodes/$node_id/config/main = {"node_id": "$node_id",
+                                  "password": "$random_generated_password",
+                                  "username": "root",
+                                  "ip": "$api_ip",
+                                  "port": $api_port,
+                                  "version": $api_version}
+/asds/$asd_id/config = {"home": "$data_directory",
+                        "node_id": "$node_id",
+                        "asd_id": "$asd_id",
+                        "log_level": "info",
+                        "port": $asd_port}
 ```
 
-- asdnode
-    - the node_id, who generates? @ask
-- asd/config
-    - @ask why this long id in home
-    - @ask limit? 
-- backends
-    - @ask   abm section???
-    - @ask json is prob more config what is it (2x this remark)
+$node_id is generated by the ASD Manager during installation. At certain points, there is a referal to an albamgr configuration path to make sure abm configuration (which is basically an arakoon cluster configuration) is deduplicated as much as possible).
 
-- *@ask why usage of /config/main ... its the config why not right location key and then appropriate json like in other sections (as dict !!!, can be dict in dict if no choice)*
-- @ask please describe the json
+Certain configuration sections are split up because they contain different information. For example the ```asdnodes``` contain a ```main``` key containing information about the node itself (api inforamtion, ...) and a ```network``` key with information for asds that can be configured on that node (e.g. the port range for the asds)
 
 #### Arakoon
 
