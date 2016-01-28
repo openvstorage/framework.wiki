@@ -56,6 +56,10 @@ Where
 <message>: Exiting write for e64367f1-592f-4d8a-921e-f270855db30f
 ```
 
+*QUESTIONS*:
+* Is the component required, as this might be indicated by the queue to which the logs are pushed
+* How reconfigurable do we want everything? If log endpoints are passed through the command line to e.g. the volumedriver, a restart won't be enough and the framework will have to regenerate the service files. If loaded out of Etcd, a restart of the component should suffice.
+
 ## Statistics in redis
 
 Each component drops his stats into his own stats queue where the consumers can pick them up for insertion into for example influxdb.
@@ -78,3 +82,6 @@ Example:
 cache,volume=<volume_id> cache_hits=99,cache_misses=1 1453736430.572463
 cpu,host=<hostname> load=5 1453736440.558463
 ```
+
+*QUESTIONS*:
+* We need to think all used fields and tags through, as they have a huge impact on what an InfluxDB instance can handle. At this moment (0.6.9/10), InfluxDB is quite memory hungry and if the above items are not used carefully (or worse, changed), things can you out of control.
