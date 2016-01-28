@@ -1,6 +1,6 @@
 ## Logs to Redis
 
-The redis log endpoint can be configured in a etcd key
+The redis log endpoint can be configured using etcd
 ```json
 /ovs/framework/logging = {"type": "stdout|file|redis"}
 ```
@@ -21,8 +21,10 @@ Where:
 If it would be desired to have every component log to its own queue than configure queue = ovs_logging_{0}
 
 The Open vStorage processes get a parameter which specifies their logging endpoint, the framework configures how the processes need are starting and as such will pass the correct log parameter to each component.
-By default every node gets a redis LRU cache of 128MB to which each component logs using RPUSH.
-Different workers subscribed to the redis log channels can consume the log messages using LPOP and dump them into tools like papertrail,ElasticSearch/Kibana or others
+By default every node gets a local redis LRU cache of 128MB to which each component logs using RPUSH.
+Different workers subscribed to the redis log channels can consume the log messages using LPOP and dump them into a log management system of your choice like for example papertrail or ElasticSearch/Kibana.
+If redis is not available log messages will be dropped and get lost.
+If the log consumers can't consume fast enough the LRU mechanism will kick in and result in log messages never reaching the log management system. Configuring a larger queue or running more consumers might help.
 
 Defined ovs_logging queues
 ```
