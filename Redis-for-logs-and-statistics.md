@@ -83,8 +83,11 @@ $measurement,tag1=value1,tag2=value2 measurement1=value1,measurement=value2 epoc
 ```
 Example:
 ```
-cache,volume=<volume_id> cache_hits=99,cache_misses=1 1453736430.572463
-cpu,host=<hostname> load=5 1453736440.558463
+readcache,volume=<volume_id> misses=0,hits=0 1453736430.572463
+writebuffer,volume=<volume_id> misses=0,hits=70 1453736430.572463
+data,volume=<volume_id>	read=2064384,written=0,transferred=2064384,backend_read=0,backend_written=0 1453736430.572463
+metadata,volume=<volume_id> misses=1,hits=503 1453736430.572463
+operations,volume=<volume_id> read=54,write=0,backend_read=0,backend_write=0 1453736430.572463
 ```
 
 *QUESTIONS*:
