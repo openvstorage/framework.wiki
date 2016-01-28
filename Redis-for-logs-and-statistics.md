@@ -50,7 +50,7 @@ Where
 <sep> : -
 <timestamp> :	<YYYY-MM-DD HH:MM:SS MICROSECS>, 2015-12-23 19:34:53 064105, MICROSECS can be fake but ordered sub second values
 <hostname> : node154211
-<pid/thread> : 1829/0x00007f8400994700
+<pid/tid> : 1829/0x00007f8400994700
 <component/subcomponent>: volumerouter/BackendConnectionInterface
 <loglevel>: debug|info|warning|error|fatal
 <message>: Exiting write for e64367f1-592f-4d8a-921e-f270855db30f
