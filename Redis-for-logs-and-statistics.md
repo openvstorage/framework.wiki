@@ -52,7 +52,7 @@ Where
 <hostname> : node154211
 <pid/tid> : 1829/0x00007f8400994700
 <component/subcomponent>: volumerouter/BackendConnectionInterface
-<loglevel>: debug|info|warning|error|fatal
+<loglevel>: trace|debug|info|notification|warning|error|fatal
 <message>: Exiting write for e64367f1-592f-4d8a-921e-f270855db30f
 ```
 
