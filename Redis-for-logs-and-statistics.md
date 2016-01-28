@@ -21,7 +21,7 @@ Where:
 If it would be desired to have every component log to its own queue then configure ```"queue": "ovs_logging_{0}"```
 
 Using the above logging key the framework will take care of passing the correct logging parameter to each individual process.
-One can decide to log to a remote redis queue or a local one. By default every node gets a local redis LRU cache of 128MB to which each component logs using RPUSH.
+One can decide to log to a remote redis queue or a local one. By default every node gets a local redis LRU cache of 128MB to which each component logs using RPUSH. The eviction policy is ```allkeys-lru```.
 Different workers subscribed to the redis log channels can consume the log messages using LPOP and dump them into a log management system of your choice like for example papertrail or ElasticSearch/Kibana.
 
 If redis is not available log messages will be dropped and get lost.
