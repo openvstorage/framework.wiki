@@ -89,3 +89,4 @@ cpu,host=<hostname> load=5 1453736440.558463
 
 *QUESTIONS*:
 * We need to think all used fields and tags through, as they have a huge impact on what an InfluxDB instance can handle. At this moment (0.6.9/10), InfluxDB is quite memory hungry and if the above items are not used carefully (or worse, changed), things can you out of control.
+* Use protobuf or another serialization format instead of plain text? This can for example prevent certain types of bugs by keeping the definitions of records in one place.
