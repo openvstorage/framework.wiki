@@ -18,7 +18,7 @@ Where:
  "host" is the host/ip of redis endpoint, optional
  "port" is the port of redus endpoint, optional
 ```
-If it would be desired to have every component log to its own queue than configure queue = ovs_logging_{0}
+If it would be desired to have every component log to its own queue then configure ```"queue": "ovs_logging_{0}"```
 
 Using the above logging key the framework will take care of passing the correct logging parameter to each individual process.
 One can decide to log to a remote redis queue or a local one. By default every node gets a local redis LRU cache of 128MB to which each component logs using RPUSH.
