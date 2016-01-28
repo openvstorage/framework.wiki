@@ -27,6 +27,8 @@ Different workers subscribed to the redis log channels can consume the log messa
 If redis is not available log messages will be dropped and get lost.
 If the log consumers can't consume fast enough the LRU mechanism will kick in and result in log messages never reaching the log management system. Configuring a larger queue or running more consumers might help.
 
+Dropped messages can be detected by a sequence number in the log messages: each instance logging to Redis maintains a counter that is incremented when a message is logged.
+
 Defined ovs_logging queues
 ```
 ovs_logging_api
@@ -43,7 +45,7 @@ ovs_logging_alba-proxy
 
 The different components all log in the following format:
 ```
-<timestamp> <sep> <hostname> <sep> <pid/tid> <sep> <component/subcomponent> <sep> <loglevel> <sep> <message>
+<timestamp> <sep> <hostname> <sep> <pid/tid> <sep> <component/subcomponent> <sep> <seqnum> <sep> <loglevel> <sep> <message>
 ```
 Where
 ```
@@ -52,6 +54,7 @@ Where
 <hostname> : node154211
 <pid/tid> : 1829/0x00007f8400994700
 <component/subcomponent>: volumerouter/BackendConnectionInterface
+<seqnum>: 0x0000001F
 <loglevel>: trace|debug|info|notification|warning|error|fatal
 <message>: Exiting write for e64367f1-592f-4d8a-921e-f270855db30f
 ```
