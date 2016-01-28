@@ -62,8 +62,9 @@ Each component drops his stats into his own stats queue where the consumers can 
 
 Available stat queues
 ```
-queues:ovs_stats_volume
-queues:ovs_stats_alba
+ovs_stats_volume
+ovs_stats_alba
+...
 ```
 
 The publish interval should be configurable via a reloadable parameter.
