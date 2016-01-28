@@ -2,7 +2,7 @@
 
 The redis log endpoint can be configured using etcd
 ```json
-/ovs/framework/logging = {"type": "stdout|file|redis"}
+/ovs/framework/logging = {"type": "console|file|redis"}
 ```
 
 In the case of redis the following optional params can be specified
