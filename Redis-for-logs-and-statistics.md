@@ -1,0 +1,76 @@
+## Logs to Redis
+
+The redis log endpoint can be configured in a etcd key
+```json
+/ovs/framework/logging = {"type": "stdout|file|redis"}
+```
+
+In the case of redis the following optional params can be specified
+```json
+{"type": "redis",
+ "queue": "ovs_logging",
+ "host": "127.0.0.1",
+ "port": 6379 }
+```
+Where:
+```
+ "queue" is the name of the redis list key, optional
+ "host" is the host/ip of redis endpoint, optional
+ "port" is the port of redus endpoint, optional
+```
+If it would be desired to have every component log to its own queue than configure queue = ovs_logging_{0}
+
+The Open vStorage processes get a parameter which specifies their logging endpoint, the framework configures how the processes need are starting and as such will pass the correct log parameter to each component.
+By default every node gets a redis LRU cache of 128MB to which each component logs using RPUSH.
+Different workers subscribed to the redis log channels can consume the log messages using LPOP and dump them into tools like papertrail,ElasticSearch/Kibana or others
+
+Defined ovs_logging queues
+```
+ovs_logging_api
+ovs_logging_lib
+ovs_logging_dal
+ovs_logging_celery
+ovs_logging_volumedriver
+ovs_logging_dtl
+ovs_logging_arakoon
+ovs_logging_alba-asd
+ovs_logging_alba-proxy
+...
+```
+
+The different components all log in the following format:
+```
+<timestamp> <sep> <hostname> <sep> <pid/tid> <sep> <component/subcomponent> <sep> <loglevel> <sep> <message>
+```
+Where
+```
+<sep> : -
+<timestamp> :	<YYYY-MM-DD HH:MM:SS MICROSECS>, 2015-12-23 19:34:53 064105, MICROSECS can be fake but ordered sub second values
+<hostname> : node154211
+<pid/thread> : 1829/0x00007f8400994700
+<component/subcomponent>: volumerouter/BackendConnectionInterface
+<loglevel>: debug|info|warning|error|fatal
+<message>: Exiting write for e64367f1-592f-4d8a-921e-f270855db30f
+```
+
+## Statistics in redis
+
+Each component drops his stats into his own stats queue where the consumers can pick them up for insertion into for example influxdb.
+
+Available stat queues
+```
+queues:ovs_stats_volume
+queues:ovs_stats_alba
+```
+
+The publish interval should be configurable via a reloadable parameter.
+The stats itself are raw numbers, no mean, median, variance, etc
+
+```
+$measurement,tag1=value1,tag2=value2 measurement1=value1,measurement=value2 epoch_timestamp_in_microseconds
+```
+Example:
+```
+cache,volume=<volume_id> cache_hits=99,cache_misses=1 1453736430.572463
+cpu,host=<hostname> load=5 1453736440.558463
+```
