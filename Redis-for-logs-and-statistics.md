@@ -63,6 +63,7 @@ Where
 * Is the component required, as this might be indicated by the queue to which the logs are pushed?  
 Yes, it gives you the complete context in case you log to console or to general ovs_logging queue.
 * How reconfigurable do we want everything? If log endpoints are passed through the command line to e.g. the volumedriver, a restart won't be enough and the framework will have to regenerate the service files. If loaded out of Etcd, a restart of the component should suffice.
+* Timestamp: add timezone info or always use UTC?
 
 ## Statistics in redis
 
