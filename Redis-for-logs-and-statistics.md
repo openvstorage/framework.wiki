@@ -24,6 +24,8 @@ Using the above logging key the framework will take care of passing the correct 
 One can decide to log to a remote redis queue or a local one. By default every node gets a local redis LRU cache of 128MB to which each component logs using RPUSH. The eviction policy is ```allkeys-lru```.
 Different workers subscribed to the redis log channels can consume the log messages using LPOP and dump them into a log management system of your choice like for example papertrail or ElasticSearch/Kibana.
 
+The queue will always start with a slash (```/```), regardless of how the queue will be configured.
+
 If redis is not available log messages will be dropped and get lost.
 If the log consumers can't consume fast enough the LRU mechanism will kick in and result in log messages never reaching the log management system. Configuring a larger queue or running more consumers might help.
 
