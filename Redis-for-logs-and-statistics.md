@@ -52,7 +52,7 @@ The different components all log in the following format:
 Where
 ```
 <sep> : -
-<timestamp> :	<YYYY-MM-DD HH:MM:SS MICROSECS>, 2015-12-23 19:34:53 064105, MICROSECS can be fake but ordered sub second values
+<timestamp> :	<YYYY-MM-DD HH:MM:SS MICROSECS OFFSET>, 2015-12-23 19:34:53 064105, MICROSECS can be fake but ordered sub second values, OFFSET is the offset in +xxxx or -xxxx. Time is the local time.
 <hostname> : node154211
 <pid/tid> : 1829/0x00007f8400994700
 <component/subcomponent>: volumerouter/BackendConnectionInterface
@@ -61,11 +61,15 @@ Where
 <message>: Exiting write for e64367f1-592f-4d8a-921e-f270855db30f
 ```
 
+Example:
+```
+2016-02-09 13:07:29 00198 +0100 - ovs100 - 18332/140467332515648 - arakoon/pyrakoon - 527 - WARNING - Master not found, retrying in 0.20 seconds
+```
+
 *QUESTIONS*:
 * Is the component required, as this might be indicated by the queue to which the logs are pushed?  
 Yes, it gives you the complete context in case you log to console or to general ovs_logging queue.
 * How reconfigurable do we want everything? If log endpoints are passed through the command line to e.g. the volumedriver, a restart won't be enough and the framework will have to regenerate the service files. If loaded out of Etcd, a restart of the component should suffice.
-* Timestamp: add timezone info or always use UTC?
 
 ## Statistics in redis
 
