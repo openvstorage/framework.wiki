@@ -66,19 +66,22 @@ The ```/ovs/framework/webapps/oauth2``` mode can be either ```local``` or ```rem
 * token_uri: URI where OVS can request the token
 
 
-#### Alba = /ovs/alba
-
-All keys stated below are relative to ```/ovs/alba```. E.g. ```/foo/bar``` will be ```/ovs/alba/foo/bar```.
+#### Alba = /ovs/alba and for the proxies /ovs/vpools/$vpool_guid/proxies
 
 ```json
-/backends/$backend_guid/proxies/$proxy_guid/config/abm = "$raw_alba_manager_init_config_format"
-/backends/$backend_guid/proxies/$proxy_guid/config/main = {"log_level": "$log_level",
+/ovs/vpools/$vpool_guid/proxies/$proxy_guid/config/abm = "$raw_alba_manager_init_config_format"
+/ovs/vpools/$vpool_guid/proxies/$proxy_guid/config/main = {"log_level": "$log_level",
                                                            "port": $proxy_port,
                                                            "ips": ["127.0.0.1"],
                                                            "manifest_cache_size": 100000,
                                                            "fragment_cache_dir": "$fc_dir",
                                                            "fragment_cache_size": "$fc_size",
                                                            "albamgr_cfg_url": "etcd://127.0.0.1:2379/$proxy_abm_key"}
+```
+
+All keys stated below are relative to ```/ovs/alba```. E.g. ```/foo/bar``` will be ```/ovs/alba/foo/bar```.
+
+```json
 /backends/$backend_guid/maintenance/config = {"log_level": "info",
                                               "albamgr_cfg_url": "etcd://127.0.0.1:2379/ovs/arakoon/$abm_name/config"}
 /asdnodes/$node_id/config/network = {"ips": [$asd_ip_1, $asd_ip_2],
