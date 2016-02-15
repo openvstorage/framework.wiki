@@ -135,7 +135,9 @@ Keys can be divided into 3 categories:
 * reconfigurable across restarts: ClusterCache mountpoints, SCO Cache params, ...
 * not reconfigurable: cluster ID, node ID, ...
 
-The Python APIs update_configuration call returns a list of successfully applied updates.
+The complete list of configuration parameters can be found under the [volumedriver release notes](https://github.com/openvstorage/volumedriver/wiki/Release-Notes)
+
+The Python APIs update_configuration signals the volumedriver to reload its configuration and returns a list of successfully applied updates.
 
 Volumes can be created with a number of interfaces, the most limiting one at the moment being the filesystem interface: the only available input there is the path. Since the path is not stable (the parent directory could be renamed, ...), volumes are identified by UUIDs (also used for the backend namespace/bucket). To create a volume, default values (specified in the JSON config of the VolumeDriver) are used which can later on be overridden using Python API calls. Python API calls are automatically routed to the node owning the volume being targeted.
 
@@ -229,7 +231,7 @@ $vrouter_id = unique identification string for each storagedriver instance
                                       "db_directory": "/mnt/ssd2/${vpool_name}_db_mds_1" } ] }
 /threadpool_component = { "num_threads": 16 }
 ```
-- @ask how to signal to the vol driver
+
 
 ##### volume configuration
 The configuration for every volume is stored as follows:
@@ -253,8 +255,16 @@ The configuration for every volume is stored as follows:
 
 ### volumedriver
 
-- On startup VolumeDriver is passed the relevant information to contact an etcd cluster and retrieves the relevant configuration from there.
-- @ask need example
+On startup VolumeDriver is passed the relevant information to contact an etcd cluster and retrieves the relevant configuration from there.
+```
+/usr/bin/volumedriver_fs.sh -f --config etcd://<etcd coords>/<path_to_vpool_config> --lock-file /opt/OpenvStorage/run/storagedriver_<VPOOL_NAME>.lock --logrotation --mountpoint <VPOOL_MOUNTPOINT> --logfile /var/log/ovs/volumedriver/<VPOOL_NAME>.log -o big_writes -o sync_read -o allow_other -o use_ino -o default_permissions -o uid=<OVS_UID> -o gid=<OVS_GID> -o umask=0002
+```
+where for example
+```
+<etcd coords> = '127.0.0.1:2379'
+<path_to_vpool_config> = '/ovs/vpools/261520ba-3688-45ea-8e09-a306f430ef4a/hosts/vpool7vl2AEEYFVislxpy/config'
+```
+
 
 #### Updating The Configuration At Runtime
 
