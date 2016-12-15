@@ -1,5 +1,7 @@
 # Changes as of 2016-12-15
 
+https://github.com/openvstorage/framework/pull/1273
+
 ```
 from ovs.lib.setup import SetupController
 ```
