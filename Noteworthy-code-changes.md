@@ -68,3 +68,42 @@ ArakoonInstaller.shrink_cluster param remaining_node_ip renamed to remaining_nod
 Thats it.
 
 PS: Externally managed clusters should definitely be tested for several reasons. 1 of those reasons is the fact that when the external cluster for eg: ovsdb arakoon is called 'foo', we now call the service in our model: arakoon-foo, while this used to be hard-coded 'arakoon-ovsdb'
+
+# Changes as of 2016-11-29
+
+To be able to use this new update functionality, please update to the latest update code, so you can update making use of the latest and greatest update code ;)
+
+Important changes mostly for QA:
+First of all: No more inconsistencies in naming between update or upgrade
+Everything is now 'update', eg: the file /etc/ready_for_upgrade is now /etc/ready_for_update
+
+Other changes:
+ASDManagerClient.list_asd_services() is new
+ASDManagerClient.get_update_information() renamed to get_package_information and returns different format
+ASDManagerClient.restart_services() now restarts ASDservices + maintenance services
+ASDManagerClient.execute_update no longer returns a status
+ASDManagerClient now raises a NotFoundError when a 404 is returned
+
+PackageManager.get_installed_candidate_version replaced by PackageManager.get_installed_versions and PackageManager.get_candidate_versions
+PackageManager.verify_update_required has been deleted
+
+AlbaNode has now a property package_information
+StorageRouter has now a property package_information
+These properties get refreshed every hour and contain the installed and candidate version of all packages related to those components IF installed != candidate
+ScheduledTaskController.refresh_package_information()
+
+All update logic now together in 1 file
+* For framework /opt/OpenvStorage/ovs/lib/update.py
+* For alba-plugin /opt/OpenvStorage/ovs/lib/albaupdate.py
+* For asdmanager /opt/asd-manager/source/controllers/update.py
+
+ArakoonInstaller.deploy_cluster has been removed
+StorageRouterController.get_update_status has been removed
+StorageRouterController.update_framework has been removed
+StorageRouterController.update_volumedriver has been removed
+UpdateController.update_all has been introduced
+
+Commandline:
+ovs update framework no longer possible
+ovs update volumedriver no longer possible
+ovs update framework,storagedriver,alba is now available (or any subset of these components)
