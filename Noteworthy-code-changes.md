@@ -69,6 +69,15 @@ Thats it.
 
 PS: Externally managed clusters should definitely be tested for several reasons. 1 of those reasons is the fact that when the external cluster for eg: ovsdb arakoon is called 'foo', we now call the service in our model: arakoon-foo, while this used to be hard-coded 'arakoon-ovsdb'
 
+# Changes as of 2016-12-05
+
+ovs/lib/albacontroller.py --> ovs/lib/alba.py
+ovs/lib/albanodecontroller.py --> ovs/lib/albanode.py
+ovs/lib/scheduledtask.py --> ovs/lib/generic
+ovs/lib/albascheduledtask --> removed (verify_namespace moved to alba.py)
+
+ALBA OSD object has a new Relation with Domain object (non-mandatory and currently only used in case the OSD is of type BACKEND)
+
 # Changes as of 2016-11-29
 
 To be able to use this new update functionality, please update to the latest update code, so you can update making use of the latest and greatest update code ;)
