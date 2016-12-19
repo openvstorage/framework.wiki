@@ -1,3 +1,7 @@
+Below a list of noteworthy code changes that may or may not be interesting. They are written to be of use for QA to speed up adapting their tests to the latest codebase. However, as code frequently changes, every change noted below may or may not be relevant (anymore).
+
+***
+
 # Changes as of 2016-12-19
 
 Multiple AlbaProxies per StorageDriver. By default 8, but can be changed by a new optional parameter ```parallelism``` in the ```add_vpool``` call. The new parameter is "next to" e.g. ```backend_info``` and ```vpool_name```.
