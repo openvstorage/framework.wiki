@@ -1,3 +1,7 @@
+# Changes as of 2016-12-19
+
+Multiple AlbaProxies per StorageDriver. By default 8, but can be changed by a new optional parameter ```parallelism``` in the ```add_vpool``` call. The new parameter is "next to" e.g. ```backend_info``` and ```vpool_name```.
+
 # Changes as of 2016-12-15
 
 https://github.com/openvstorage/framework/pull/1273
