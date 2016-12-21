@@ -2,6 +2,26 @@ Below a list of noteworthy code changes that may or may not be interesting. They
 
 ***
 
+# Changes as of 2016-12-21
+
+When deploying a Backend, the default status will now be 'INSTALLING' i/o 'NEW'
+The following statuses are no longer known/valid:
+* UNKNOWN
+* STOPPED
+* NEW
+
+The following statuses are now possible:
+* FAILURE
+* WARNING
+* RUNNING
+* INSTALLING
+
+Also worth mentioning: The 'INSTALLING' color is now blue in the GUI i/o orange (identical to the vPools) and when claiming ASDs of multiple ALBA nodes, the color will change to orange (max delay of 30sec). To see the green 'running' circle again for the ALBA Backend run below code (or wait 1h):  
+```
+from ovs.lib.alba import AlbaController
+AlbaController.checkup_maintenance_agents()
+```
+
 # Changes as of 2016-12-19
 
 Multiple AlbaProxies per StorageDriver. By default 8, but can be changed by a new optional parameter ```parallelism``` in the ```add_vpool``` call. The new parameter is "next to" e.g. ```backend_info``` and ```vpool_name```.
